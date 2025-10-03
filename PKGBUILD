@@ -3,15 +3,14 @@ pkgname=(
     gst-plugins-base-libs
     )
 pkgbase=gst-plugins-base
-pkgver=1.26.6
-pkgrel=1
+pkgver=1.27.2
+pkgrel=2
 pkgdesc="Multimedia graph framework"
 arch=('x86_64')
 url="https://gstreamer.freedesktop.org/"
 license=('LGPL-2.1-or-later')
 makedepends=(
     'alsa-lib'
-    'cdparanoia'
     'glib2-devel'
     'gobject-introspection'
     'graphene'
@@ -20,8 +19,7 @@ makedepends=(
     'libdrm'
     'libglvnd'
     'libgudev'
-    # 'libtheora'
-    # 'libvisual'
+    'libtheora'
     'libvorbis'
     'libxv'
     'meson'
@@ -29,10 +27,11 @@ makedepends=(
     'orc'
     'pango'
     'python'
+    'wayland'
     'wayland-protocols'
 )
 source=(https://gstreamer.freedesktop.org/src/gst-plugins-base/${pkgbase}-${pkgver}.tar.xz)
-sha256sums=(6e13c83be9f7746d7a5b7dbbb44882f214c3afcf32946c9a1f1bab33cc3da5a1)
+sha256sums=(6f530a0eac4fe3a8e5487c3eea7b1fac307e2a21f056d9b41747818a88be4bf6)
 
 build() {
     cd ${pkgbase}-${pkgver}
@@ -43,7 +42,11 @@ build() {
         -D package-origin="https://flarebirdos.github.io"
         -D tremor=disabled
         -D glib_debug=disabled
-        -D glib_debug=disabled
+        -D tests=disabled
+        -D examples=disabled
+        -D gl_winsys=wayland,x11
+        -D cdparanoia=disabled
+        -D libvisual=disabled
     )
 
     ${meson_options} "${meson_args[@]}"
@@ -54,11 +57,14 @@ build() {
 package_gst-plugins-base() {
     pkgdesc+=" - base plugins"
     depends=(
+        'alsa-lib'
+        'cairo'
+        'glib2'
+        'glibc'
         "gst-plugins-base-libs=${pkgver}-${pkgrel}"
         "gstreamer>=${pkgver}"
-        'alsa-lib'
-        'cdparanoia'
-        'glibc'
+        'libogg'
+        'libtheora'
         'libvorbis'
         'opus'
         'pango'
@@ -70,9 +76,9 @@ package_gst-plugins-base() {
 
     _pick gst-plugins-base-libs ${pkgdir}/usr/include/gstreamer-1.0/gst/{allocators,app,audio,fft,gl,pbutils,riff,rtp,rtsp,sdp,tag,video}
     _pick gst-plugins-base-libs ${pkgdir}/usr/lib64/libgst{allocators,app,audio,fft,gl,pbutils,riff,rtp,rtsp,sdp,tag,video}-1.0.so*
-    _pick gst-plugins-base-libs ${pkgdir}/usr/lib64/pkgconfig/gstreamer-{allocators,app,audio,fft,gl{,-egl,-prototypes,-x11},pbutils,riff,rtp,rtsp,sdp,tag,video}-1.0.pc
-    _pick gst-plugins-base-libs ${pkgdir}/usr/lib64/girepository-1.0/Gst{Allocators,App,Audio,GL{,EGL,X11},Pbutils,Rtp,Rtsp,Sdp,Tag,Video}-1.0.typelib
-    _pick gst-plugins-base-libs ${pkgdir}/usr/share/gir-1.0/Gst{Allocators,App,Audio,GL{,EGL,X11},Pbutils,Rtp,Rtsp,Sdp,Tag,Video}-1.0.gir
+    _pick gst-plugins-base-libs ${pkgdir}/usr/lib64/pkgconfig/gstreamer-{allocators,app,audio,fft,gl{,-egl,-prototypes,-wayland,-x11},pbutils,riff,rtp,rtsp,sdp,tag,video}-1.0.pc
+    _pick gst-plugins-base-libs ${pkgdir}/usr/lib64/girepository-1.0/Gst{Allocators,App,Audio,GL{,EGL,Wayland,X11},Pbutils,Rtp,Rtsp,Sdp,Tag,Video}-1.0.typelib
+    _pick gst-plugins-base-libs ${pkgdir}/usr/share/gir-1.0/Gst{Allocators,App,Audio,GL{,EGL,Wayland,X11},Pbutils,Rtp,Rtsp,Sdp,Tag,Video}-1.0.gir
 
     _pick gst-plugins-base-libs ${pkgdir}/usr/lib64/pkgconfig/gstreamer-plugins-base-1.0.pc
     _pick gst-plugins-base-libs ${pkgdir}/usr/lib64/gstreamer-1.0/include/gst/gl/gstglconfig.h
@@ -114,16 +120,25 @@ package_gst-plugins-base() {
 package_gst-plugins-base-libs() {
     pkgdesc+=" - base"
     depends=(
-        "gstreamer>=${pkgver}"
+        'glib2'
         'glibc'
         'graphene'
+        "gstreamer>=${pkgver}"
         'iso-codes'
         'libdrm'
         'libglvnd'
         'libgudev'
+        'libjpeg-turbo'
+        'libpng'
+        'libx11'
+        'libxcb'
+        'libxext'
+        'libxi'
         'libxv'
+        'mesa'
         'orc'
-        'wayland-protocols'
+        'wayland'
+        'zlib'
     )
 
     mv ${pkgname}/* ${pkgdir}
